@@ -17,7 +17,10 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 
 class EFuseCalculatorApp:
+    """Main Tkinter desktop application for eFuse IC external component sizing, plotting, and schematic export."""
+
     def __init__(self, root):
+        """Initialize application state, datasheet profiles, translations, UI theme, and widgets."""
         self.root = root
         self.author_name = "Rostislav Varzar"
         self.author_emails = "vrxfile@mail.ru, vrxfile1987@gmail.com"
@@ -49,6 +52,7 @@ class EFuseCalculatorApp:
         self.on_ic_change()
 
     def build_ic_profiles(self):
+        """Return datasheet-verified electrical parameters and pin metadata for all 10 supported eFuse ICs."""
         return {
             "AP22653QW6-7": {
                 "display_suffix": "",
@@ -682,6 +686,7 @@ class EFuseCalculatorApp:
         }
 
     def build_translations(self):
+        """Return English ('en') and Russian ('ru') localization dictionaries for UI labels, reports, and plots."""
         return {
             "en": {
                 "window_title": "eFuse IC Calculator — {ic}",
@@ -938,6 +943,7 @@ class EFuseCalculatorApp:
         }
 
     def setup_styles(self):
+        """Configure ttk widget theme and dark-mode color styling for comboboxes."""
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("TCombobox",
@@ -952,6 +958,7 @@ class EFuseCalculatorApp:
                   selectforeground=[("readonly", self.fg_color)])
 
     def create_variables(self):
+        """Initialize Tkinter state variables for IC selection, operating ranges, timers, and PCB parameters."""
         sorted_names = sorted(self.ic_profiles.keys(), key=lambda s: s.upper())
         self.ic_display_list = [
             f"{name}{self.ic_profiles[name]['display_suffix']}" for name in sorted_names
@@ -976,6 +983,7 @@ class EFuseCalculatorApp:
         self.copper_var = tk.StringVar(value=self.translations[self.lang]["copper_values"][2])
 
     def create_slider_row(self, parent, label_text, var, min_val, max_val, step, row, label_list):
+        """Create a synchronized label, numeric entry box, and horizontal slider row inside a grid container."""
         lbl = tk.Label(parent, text=label_text, bg=self.bg_color, fg=self.fg_color,
                        font=("Segoe UI", 8, "bold"), anchor="w")
         lbl.grid(row=row, column=0, columnspan=2, sticky="w", padx=8, pady=(2, 0))
@@ -989,6 +997,7 @@ class EFuseCalculatorApp:
         entry.insert(0, f"{var.get():.2f}")
 
         def on_scale_change(val):
+            """Update the linked variable and formatted text entry when the slider moves."""
             v = float(val)
             var.set(round(v, 3))
             entry.delete(0, tk.END)
@@ -1002,6 +1011,7 @@ class EFuseCalculatorApp:
         scale.grid(row=row + 1, column=1, padx=8, pady=(0, 2), sticky="ew")
 
         def on_entry_change(event=None):
+            """Parse, clamp, and synchronize manual numeric input from the entry field with the slider."""
             try:
                 cur_min = float(scale.cget("from"))
                 cur_max = float(scale.cget("to"))
@@ -1020,6 +1030,7 @@ class EFuseCalculatorApp:
         return entry, scale
 
     def create_widgets(self):
+        """Build the complete two-column GUI layout: parameter controls, results log, and 3 Matplotlib plots."""
         t = self.translations[self.lang]
 
         # Left panel: Input parameters, timers, PCB, controls, and results
@@ -1186,9 +1197,11 @@ class EFuseCalculatorApp:
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
     def get_selected_ic_name(self):
+        """Return the base IC part number stripped of any '(obsolete)' display suffix."""
         return self.ic_var.get().split(" (")[0]
 
     def set_slider_spec(self, entry, scale, var, lo, hi, default_val, resolution, locked):
+        """Update a slider/entry pair's bounds, resolution, default value, and enabled/disabled state."""
         entry.config(state=tk.NORMAL)
         scale.config(state=tk.NORMAL)
         scale.config(from_=lo, to=hi, resolution=resolution)
@@ -1201,6 +1214,7 @@ class EFuseCalculatorApp:
             scale.config(state=tk.DISABLED)
 
     def update_timer_widget_states(self, ic_cfg):
+        """Enable or disable soft-start, ITIMER, auto-retry, and NRETRY controls based on IC and fault mode."""
         is_auto_retry = (self.fault_mode_var.get() == "auto-retry")
         has_ss_or_dvdt = ic_cfg["has_ss_cap"] or ic_cfg["has_dvdt_cap"]
         has_itimer = ic_cfg["has_itimer_cap"]
@@ -1223,6 +1237,7 @@ class EFuseCalculatorApp:
         self.cb_nretry.config(state="readonly" if has_nretry else "disabled")
 
     def on_ic_change(self, event=None):
+        """Handle eFuse IC selection changes by loading datasheet limits, defaults, modes, and recalculating."""
         ic_name = self.get_selected_ic_name()
         ic_cfg = self.ic_profiles[ic_name]
         t = self.translations[self.lang]
@@ -1267,11 +1282,13 @@ class EFuseCalculatorApp:
         self.calculate()
 
     def on_mode_change(self, event=None):
+        """Update timer widget availability and recalculate when the fault response mode changes."""
         ic_cfg = self.ic_profiles[self.get_selected_ic_name()]
         self.update_timer_widget_states(ic_cfg)
         self.calculate()
 
     def toggle_language(self):
+        """Switch UI localization between English and Russian while preserving selected dropdown indices."""
         old_lang = self.lang
         new_lang = "ru" if self.lang == "en" else "en"
 
@@ -1324,6 +1341,7 @@ class EFuseCalculatorApp:
             self.calculate()
 
     def show_author_info(self):
+        """Display an informational dialog showing supported eFuse ICs, author details, and version."""
         t = self.translations[self.lang]
         messagebox.showinfo(
             t["author_title"],
@@ -1335,6 +1353,7 @@ class EFuseCalculatorApp:
         )
 
     def calc_resistor_from_ilim(self, ic_cfg, ilim_a):
+        """Calculate the programming resistor value (kOhm) required for a target trip current (A)."""
         formula = ic_cfg["res_formula"]
         ilim_a = max(0.05, ilim_a)
         if formula == "ap22653":
@@ -1365,6 +1384,7 @@ class EFuseCalculatorApp:
         return max(ic_cfg["r_min_kohm"], min(ic_cfg["r_max_kohm"], r_kohm))
 
     def calc_ilim_from_resistor(self, ic_cfg, r_kohm):
+        """Evaluate min, nominal, and max trip currents (A) for a given programming resistor (kOhm)."""
         formula = ic_cfg["res_formula"]
         r_kohm = max(1e-4, r_kohm)
         if formula == "ap22653":
@@ -1400,6 +1420,7 @@ class EFuseCalculatorApp:
         return i_nom * (1.0 - tol), i_nom, i_nom * (1.0 + tol)
 
     def clear_results(self):
+        """Clear cached calculation results, reset the output text box, and blank all three plots."""
         t = self.translations[self.lang]
         self.is_cleared = True
         self.last_output_lines = []
@@ -1419,6 +1440,7 @@ class EFuseCalculatorApp:
         self.canvas.draw()
 
     def calculate(self):
+        """Validate inputs, compute all external eFuse components and thermal metrics, and update UI/plots."""
         t = self.translations[self.lang]
         ic_name = self.get_selected_ic_name()
         ic_cfg = self.ic_profiles[ic_name]
@@ -1732,6 +1754,7 @@ class EFuseCalculatorApp:
         self.canvas.draw()
 
     def render_plots(self, ax1, ax2, ax3, ic_name, ic_cfg, t):
+        """Plot Ilim vs. resistor, Ilim vs. junction temperature, and power dissipation vs. load on given axes."""
         (p1_x, p1_min, p1_nom, p1_max, op_x, op_y,
          temp_c, p2_min, p2_nom, p2_max,
          load_pct, pd_25_arr, pd_85_arr) = self.last_plot_data
@@ -1778,6 +1801,7 @@ class EFuseCalculatorApp:
         ax3.legend(fontsize=7.5, loc="upper left")
 
     def export_pdf_report(self):
+        """Generate and save a 3-page PDF engineering report containing results, plots, and the schematic."""
         t = self.translations[self.lang]
         if self.is_cleared or not self.last_output_lines or self.last_plot_data is None:
             self.calculate()
@@ -1859,6 +1883,7 @@ class EFuseCalculatorApp:
             messagebox.showerror(t["pdf_error_title"], t["pdf_error_msg"].format(exc))
 
     def draw_schematic_on_axes(self, ax, data, t):
+        """Render the complete typical application schematic with calculated component values onto Matplotlib axes."""
         ax.clear()
         ax.set_xlim(0, 1600)
         ax.set_ylim(0, 960)
@@ -1877,22 +1902,27 @@ class EFuseCalculatorApp:
         c_muted = "#475569"
 
         def wire(pts, color=c_wire, lw=2.0):
+            """Draw a polyline schematic wire connecting the given (x, y) coordinate tuples."""
             ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, linewidth=lw,
                     solid_capstyle="round", solid_joinstyle="round", zorder=2)
 
         def junction(x, y, color=c_wire):
+            """Draw a filled circular solder dot at a schematic wire intersection."""
             ax.add_patch(patches.Circle((x, y), 5.5, facecolor=color, edgecolor=color, zorder=5))
 
         def port(x, y, color=c_power):
+            """Draw an external terminal port ring marker at (x, y)."""
             ax.add_patch(patches.Circle((x, y), 8.5, facecolor="#FFFFFF", edgecolor=color, linewidth=2.2, zorder=6))
 
         def gnd(x, y):
+            """Draw a standard three-bar schematic ground symbol anchored below (x, y)."""
             wire([(x, y), (x, y + 14)], c_wire, 1.8)
             wire([(x - 18, y + 14), (x + 18, y + 14)], c_wire, 1.8)
             wire([(x - 12, y + 22), (x + 12, y + 22)], c_wire, 1.8)
             wire([(x - 6, y + 30), (x + 6, y + 30)], c_wire, 1.8)
 
         def cap_v(x, y_top, y_bot, side, des, val1, val2=None, y_center=None):
+            """Draw a vertical capacitor symbol with designator and value labels on the specified side."""
             ym = y_center if y_center is not None else (y_top + y_bot) / 2.0
             gap, ph = 8.0, 20.0
             wire([(x, y_top), (x, ym - gap)], c_wire, 1.8)
@@ -1907,6 +1937,7 @@ class EFuseCalculatorApp:
                 ax.text(tx, ym + 26, val2, fontsize=7.2, color=c_muted, ha=ha, va="center", family="DejaVu Sans Mono")
 
         def res_v(x, y_top, y_bot, side, des, val1, val2=None, body_h=56.0, y_center=None):
+            """Draw a vertical rectangular resistor symbol with designator and value annotations."""
             ym = y_center if y_center is not None else (y_top + y_bot) / 2.0
             bw = 22.0
             wire([(x, y_top), (x, ym - body_h / 2.0)], c_wire, 1.8)
@@ -1921,6 +1952,7 @@ class EFuseCalculatorApp:
                 ax.text(tx, ym + 28, val2, fontsize=7.0, color=c_muted, ha=ha, va="center", family="DejaVu Sans Mono")
 
         def res_h(x_left, x_right, y, des, val1, body_w=46.0):
+            """Draw a horizontal inline resistor symbol between x_left and x_right at vertical level y."""
             xm = (x_left + x_right) / 2.0
             bh = 18.0
             wire([(x_left, y), (xm - body_w / 2.0, y)], c_wire, 1.8)
@@ -2190,6 +2222,7 @@ class EFuseCalculatorApp:
         ax.text(1556, 918, self.author_name, fontsize=7.4, color=c_muted, ha="right", va="center", family="DejaVu Sans Mono", zorder=3)
 
     def export_schematic_image(self, parent_window=None):
+        """Prompt for a file path and export the current eFuse schematic as a high-resolution PNG or SVG image."""
         t = self.translations[self.lang]
         if self.is_cleared or self.last_schematic_data is None:
             self.calculate()
@@ -2219,6 +2252,7 @@ class EFuseCalculatorApp:
                                  parent=parent_window if parent_window is not None else self.root)
 
     def show_schematic_window(self):
+        """Open a modal Tkinter window displaying the interactive eFuse schematic with a save button."""
         t = self.translations[self.lang]
         if self.is_cleared or self.last_schematic_data is None:
             self.calculate()

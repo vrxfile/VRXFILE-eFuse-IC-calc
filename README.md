@@ -69,7 +69,8 @@ pip install -r requirements.txt
 python VRXFILE-eFuse-IC-calc.py
 ```
 
-## Author
+## Author & Generation
 
 - **Rostislav Varzar**
 - Email: `vrxfile@mail.ru`, `vrxfile1987@gmail.com`
+- Code generated with **Google AI Studio (Neon 4)**
