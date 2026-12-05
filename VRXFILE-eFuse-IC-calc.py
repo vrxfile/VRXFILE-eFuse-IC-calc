@@ -6,6 +6,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import math
+import textwrap
 from datetime import datetime
 import numpy as np
 import matplotlib
@@ -104,6 +105,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 120.0,
                 "pd_ref": 0.5,
                 "base_area_ref": 350.0,
+                "manufacturer": "Diodes Incorporated",
                 "package": "SOT26",
                 "channels": 1,
                 "fault_pin": "FAULT#",
@@ -163,6 +165,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 150.0,
                 "pd_ref": 0.4,
                 "base_area_ref": 300.0,
+                "manufacturer": "onsemi / Fairchild",
                 "package": "SOT23-5",
                 "channels": 1,
                 "en_active_low": True,
@@ -225,6 +228,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 150.0,
                 "pd_ref": 0.4,
                 "base_area_ref": 320.0,
+                "manufacturer": "onsemi / Fairchild",
                 "package": "SOT23-5",
                 "channels": 1,
                 "has_cout_max_check": True,
@@ -292,6 +296,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 160.0,
                 "pd_ref": 0.6,
                 "base_area_ref": 400.0,
+                "manufacturer": "Nexperia",
                 "package": "SOT457 (TSOP6)",
                 "channels": 1,
                 "fault_pin": "FLT",
@@ -352,6 +357,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 44.8,
                 "pd_ref": 1.0,
                 "base_area_ref": 480.0,
+                "manufacturer": "Vishay Siliconix",
                 "package": "DFN-10",
                 "channels": 1,
                 "has_ovp_gnd": True,
@@ -413,6 +419,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 35.0,
                 "pd_ref": 0.8,
                 "base_area_ref": 420.0,
+                "manufacturer": "Renesas / Dialog",
                 "package": "STQFN-16",
                 "channels": 1,
                 "imon_cap_nf": 10.0,
@@ -481,6 +488,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 41.5,
                 "pd_ref": 1.0,
                 "base_area_ref": 500.0,
+                "manufacturer": "Texas Instruments",
                 "package": "VSON-8",
                 "channels": 1,
                 "fault_pin": "FAULT#",
@@ -548,6 +556,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 38.1,
                 "pd_ref": 1.0,
                 "base_area_ref": 520.0,
+                "manufacturer": "Texas Instruments",
                 "package": "VSON-10",
                 "channels": 2,
                 "fault_pin": "FAULT1#/2#",
@@ -611,6 +620,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 34.6,
                 "pd_ref": 1.5,
                 "base_area_ref": 600.0,
+                "manufacturer": "Texas Instruments",
                 "package": "VQFN-24",
                 "channels": 1,
                 "has_ldstrt_gnd": True,
@@ -674,6 +684,7 @@ class EFuseCalculatorApp:
                 "r_theta_base": 19.9,
                 "pd_ref": 2.0,
                 "base_area_ref": 750.0,
+                "manufacturer": "Texas Instruments",
                 "package": "VQFN-HR",
                 "channels": 1,
                 "has_swen_pullup": True,
@@ -722,6 +733,7 @@ class EFuseCalculatorApp:
                 "btn_author": "AUTHOR",
                 "btn_pdf": "PDF REPORT",
                 "btn_schematic": "SCHEMATIC (PNG)",
+                "btn_specs": "IC SPECS TABLE",
                 "cleared_msg": "Results and plots have been cleared.\nPress \"CALCULATE\" to run the calculation.",
                 "err_input_title": "Input Error",
                 "err_vin_range": "Minimum operating voltage (Vin_min) cannot exceed maximum voltage (Vin_max)!",
@@ -789,10 +801,16 @@ class EFuseCalculatorApp:
                 "pdf_inputs_header": "INPUT PARAMETERS:",
                 "pdf_results_header": "CALCULATION RESULTS:",
                 "pdf_plots_title": "{ic} Characteristic Curves",
+                "pdf_specs_title": "{ic} — Technical Specifications Table",
                 "pdf_saved_title": "PDF Report Saved",
                 "pdf_saved_msg": "PDF report successfully saved to:\n{}",
                 "pdf_error_title": "PDF Export Error",
                 "pdf_error_msg": "Failed to generate PDF report:\n{}",
+                "specs_win_title": "IC Technical Specifications — {ic}",
+                "specs_col_param": "Parameter",
+                "specs_col_value": "Specification",
+                "specs_col_details": "Notes / Conditions",
+                "specs_btn_close": "CLOSE",
                 "schematic_win_title": "Typical Application Schematic — {ic}",
                 "schematic_title": "{ic} — Typical eFuse Application Schematic",
                 "schematic_btn_save": "SAVE IMAGE (PNG)",
@@ -848,6 +866,7 @@ class EFuseCalculatorApp:
                 "btn_author": "АВТОР",
                 "btn_pdf": "ОТЧЕТ PDF",
                 "btn_schematic": "СХЕМА (PNG)",
+                "btn_specs": "ХАРАКТЕРИСТИКИ ИС",
                 "cleared_msg": "Поля результатов и графики очищены.\nНажмите «РАССЧИТАТЬ» для выполнения расчета.",
                 "err_input_title": "Ошибка ввода",
                 "err_vin_range": "Минимальное напряжение (Vin_min) не может быть больше максимального (Vin_max)!",
@@ -915,10 +934,16 @@ class EFuseCalculatorApp:
                 "pdf_inputs_header": "ВХОДНЫЕ ПАРАМЕТРЫ:",
                 "pdf_results_header": "РЕЗУЛЬТАТЫ РАСЧЕТА:",
                 "pdf_plots_title": "Графики характеристик {ic}",
+                "pdf_specs_title": "{ic} — Таблица технических характеристик",
                 "pdf_saved_title": "Отчет PDF сохранен",
                 "pdf_saved_msg": "Отчет PDF успешно сохранен в файл:\n{}",
                 "pdf_error_title": "Ошибка экспорта PDF",
                 "pdf_error_msg": "Не удалось сформировать отчет PDF:\n{}",
+                "specs_win_title": "Технические характеристики ИС — {ic}",
+                "specs_col_param": "Параметр",
+                "specs_col_value": "Значение",
+                "specs_col_details": "Примечания / Условия",
+                "specs_btn_close": "ЗАКРЫТЬ",
                 "schematic_win_title": "Типовая схема подключения — {ic}",
                 "schematic_title": "{ic} — Типовая схема подключения eFuse",
                 "schematic_btn_save": "СОХРАНИТЬ PNG",
@@ -956,6 +981,19 @@ class EFuseCalculatorApp:
                   fieldbackground=[("readonly", self.entry_bg)],
                   selectbackground=[("readonly", self.blue_color)],
                   selectforeground=[("readonly", self.fg_color)])
+        style.configure("Specs.Treeview",
+                        background="#0F172A",
+                        fieldbackground="#0F172A",
+                        foreground="#F8FAFC",
+                        rowheight=28,
+                        font=("Consolas", 9))
+        style.configure("Specs.Treeview.Heading",
+                        background=self.blue_color,
+                        foreground="#FFFFFF",
+                        font=("Segoe UI", 9, "bold"))
+        style.map("Specs.Treeview",
+                  background=[("selected", "#1E40AF")],
+                  foreground=[("selected", "#FFFFFF")])
 
     def create_variables(self):
         """Initialize Tkinter state variables for IC selection, operating ranges, timers, and PCB parameters."""
@@ -1164,7 +1202,7 @@ class EFuseCalculatorApp:
                                  command=self.export_pdf_report)
         self.btn_pdf.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(4, 0))
 
-        # Schematic button
+        # Schematic & IC Specifications buttons
         btn_frame_schematic = tk.Frame(left_panel, bg=self.bg_color)
         btn_frame_schematic.pack(fill=tk.X, pady=(0, 5))
 
@@ -1172,7 +1210,13 @@ class EFuseCalculatorApp:
                                        activebackground="#EAB308", activeforeground="#000000",
                                        font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
                                        command=self.show_schematic_window)
-        self.btn_schematic.pack(fill=tk.X)
+        self.btn_schematic.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 4))
+
+        self.btn_specs = tk.Button(btn_frame_schematic, text=t["btn_specs"], bg="#38BDF8", fg="#000000",
+                                   activebackground="#0EA5E9", activeforeground="#000000",
+                                   font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
+                                   command=self.show_specs_window)
+        self.btn_specs.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(4, 0))
 
         # Results output text box
         res_frame = tk.LabelFrame(left_panel, text=t["res_frame"], bg=self.bg_color,
@@ -1334,6 +1378,7 @@ class EFuseCalculatorApp:
         self.btn_author.config(text=t["btn_author"])
         self.btn_pdf.config(text=t["btn_pdf"])
         self.btn_schematic.config(text=t["btn_schematic"])
+        self.btn_specs.config(text=t["btn_specs"])
 
         if self.is_cleared:
             self.clear_results()
@@ -1800,8 +1845,250 @@ class EFuseCalculatorApp:
         ax3.grid(True, linestyle="--", alpha=0.6, color="#AAAAAA")
         ax3.legend(fontsize=7.5, loc="upper left")
 
+    def build_ic_spec_rows(self, ic_name, ic_cfg, t):
+        """Return structured (parameter, value, notes) tuples of datasheet technical specifications for an eFuse IC."""
+        is_ru = (self.lang == "ru")
+        uv = t["sch_unit_v"]
+        ua = t["sch_unit_a"]
+        ukohm = t["sch_unit_kohm"]
+        uuf = t["sch_unit_uf"]
+        ums = t["sch_unit_ms"]
+        umohm = "мОм" if is_ru else "mOhm"
+        uua = "мкА" if is_ru else "uA"
+
+        status_val = ("Устаревшая (Obsolete)" if is_ru else "Obsolete") if ic_cfg["obsolete"] else ("Актуальная (Active)" if is_ru else "Active")
+        manufacturer = ic_cfg.get("manufacturer", "—")
+        channels = ic_cfg.get("channels", 1)
+
+        if ic_cfg["fixed_ilim"]:
+            res_val = "Встроенный фикс. (без резистора)" if is_ru else "Internal fixed (no resistor)"
+            res_det = "Фиксированный порог 0.20–0.40 А (тип. 0.30 А)" if is_ru else "Fixed 0.20–0.40 A threshold (0.30 A typ)"
+        else:
+            res_val = f"{ic_cfg['res_name']} ({ic_cfg['r_min_kohm']}–{ic_cfg['r_max_kohm']} {ukohm})"
+            res_det = (
+                f"Вывод {ic_cfg['res_pin']}, точность ±{ic_cfg['ilim_tol'] * 100:.0f}%"
+                if is_ru else
+                f"Pin {ic_cfg['res_pin']}, typical accuracy ±{ic_cfg['ilim_tol'] * 100:.0f}%"
+            )
+
+        if ic_cfg.get("imon_is_primary", False):
+            imon_val = f"Да ({ic_cfg['g_imon_ua_per_a']} {uua}/{ua}, осн.)" if is_ru else f"Yes ({ic_cfg['g_imon_ua_per_a']} {uua}/{ua}, primary)"
+            imon_det = "R_IMON задает OCP, R_ILIM — пуск, R_IREF = 40.2 кОм" if is_ru else "R_IMON sets OCP, R_ILIM sets startup, R_IREF = 40.2 kOhm"
+        elif ic_cfg["has_imon"]:
+            if ic_cfg.get("imon_shared_with_ilim", False):
+                imon_val = "Да (совмещен с ILIM)" if is_ru else "Yes (shared with ILIM)"
+                imon_det = "V_ILIM = 0.60 В при Ilim_nom" if is_ru else "V_ILIM = 0.60 V at programmed I_LIM"
+            else:
+                imon_val = f"Да ({ic_cfg['g_imon_ua_per_a']} {uua}/{ua})" if is_ru else f"Yes ({ic_cfg['g_imon_ua_per_a']} {uua}/{ua})"
+                if ic_cfg.get("imon_cap_nf", 0.0) > 0.0:
+                    imon_det = f"Вывод IOUT, конденсатор {ic_cfg['imon_cap_nf']:.0f} нФ || R_IMON" if is_ru else f"IOUT pin, {ic_cfg['imon_cap_nf']:.0f} nF bypass || R_IMON"
+                else:
+                    imon_det = "Пропорциональный токовый выход на резистор к GND" if is_ru else "Proportional current output to ground-referenced resistor"
+        else:
+            imon_val = "Нет" if is_ru else "None"
+            imon_det = "—"
+
+        if ic_cfg["has_uvlo"]:
+            uvlo_val = f"Настраиваемый (Vth={ic_cfg['v_uvlo_th']:.2f} {uv})" if is_ru else f"Adjustable (Vth={ic_cfg['v_uvlo_th']:.2f} {uv})"
+            uvlo_det = f"Делитель R_UV1/R_UV2 (R_UV2={ic_cfg['uvlo_r_bot_kohm']:.0f} {ukohm})" if is_ru else f"External R_UV1/R_UV2 divider (R_UV2={ic_cfg['uvlo_r_bot_kohm']:.0f} {ukohm})"
+        else:
+            uvlo_val = f"Встроенный (~{ic_cfg['v_uvlo_th']:.2f} {uv})" if is_ru else f"Internal (~{ic_cfg['v_uvlo_th']:.2f} {uv})"
+            uvlo_det = "Внешний делитель не требуется" if is_ru else "No external UVLO divider required"
+
+        if ic_cfg["has_ss_cap"]:
+            ss_val = f"Внешний C_SS ({ic_cfg['tss_min_lim']}–{ic_cfg['tss_max_lim']} {ums})" if is_ru else f"External C_SS ({ic_cfg['tss_min_lim']}–{ic_cfg['tss_max_lim']} {ums})"
+            ss_det = "SR (В/мс) = 45 / C_SS (нФ)" if is_ru else "SR (V/ms) = 45 / C_SS (nF)"
+        elif ic_cfg["has_dvdt_cap"]:
+            ss_val = f"Внешний C_DVDT ({ic_cfg['tss_min_lim']}–{ic_cfg['tss_max_lim']} {ums})" if is_ru else f"External C_DVDT ({ic_cfg['tss_min_lim']}–{ic_cfg['tss_max_lim']} {ums})"
+            ss_det = f"Ток заряда DVDT: {ic_cfg['dvdt_i_ua']:.2f} {uua}" if is_ru else f"DVDT charge current: {ic_cfg['dvdt_i_ua']:.2f} {uua}"
+        else:
+            ss_val = f"Встроенный (~{ic_cfg['def_tss']} {ums})" if is_ru else f"Internal (~{ic_cfg['def_tss']} {ums})"
+            ss_det = "Фиксированное внутреннее время нарастания" if is_ru else "Fixed internal output rise time"
+
+        timer_parts = []
+        if ic_cfg["has_itimer_cap"]:
+            timer_parts.append(f"ITIMER ({ic_cfg['itimer_min_lim']}–{ic_cfg['itimer_max_lim']} {ums})")
+        if ic_cfg["has_retry_dly_cap"]:
+            timer_parts.append(f"RETRY_DLY ({ic_cfg['retry_min_lim']}–{ic_cfg['retry_max_lim']} {ums})")
+        if ic_cfg["has_nretry_cap"]:
+            timer_parts.append("NRETRY (4/16/64/256/inf)")
+        if ic_cfg.get("has_retry_rc", False):
+            timer_parts.append(
+                f"RC ({ic_cfg['retry_pin_flt']}->{ic_cfg['retry_pin_en']}, R={ic_cfg['retry_r_kohm']:.0f} {ukohm})"
+            )
+        if not timer_parts:
+            if ic_cfg["def_retry"] > 0.0:
+                timer_parts.append(f"Встроенный авто-повтор (~{ic_cfg['def_retry']:.0f} {ums})" if is_ru else f"Internal auto-retry (~{ic_cfg['def_retry']:.0f} {ums})")
+            else:
+                timer_parts.append("Встроенная тепловая/токовая защита" if is_ru else "Internal thermal/current protection")
+
+        en_pol = "Active-Low (ON# -> GND)" if ic_cfg.get("en_active_low", False) else f"Active-High ({ic_cfg.get('retry_pin_en', 'EN/UVLO' if ic_cfg['has_uvlo'] else 'EN/ON')})"
+        fault_pin = ic_cfg.get("fault_pin")
+        if fault_pin:
+            flt_txt = f"{fault_pin} ({ic_cfg.get('fault_pullup_kohm', 100):.0f} {ukohm})"
+        else:
+            flt_txt = "Нет / см. схему" if is_ru else "None / see schematic"
+
+        ch_suffix = " / ch" if channels == 2 else ""
+        return [
+            ("Микросхема / Статус" if is_ru else "Part Number / Status", ic_name, status_val),
+            ("Производитель" if is_ru else "Manufacturer", manufacturer, ic_cfg["mode_note_ru" if is_ru else "mode_note_en"]),
+            ("Корпус и каналы" if is_ru else "Package & Channels", f"{ic_cfg['package']} ({channels} ch)",
+             ("Двухканальный ключ" if is_ru else "Dual-channel power switch") if channels == 2 else ("Одноканальная ИС eFuse" if is_ru else "Single-channel eFuse / load switch")),
+            ("Диапазон напряжений Vin" if is_ru else "Operating Voltage (Vin)",
+             f"{ic_cfg['vin_min_lim']:.1f} – {ic_cfg['vin_max_lim']:.1f} {uv}",
+             f"Номинал по умолч.: {ic_cfg['def_vin_nom']:.1f} {uv}" if is_ru else f"Default nominal: {ic_cfg['def_vin_nom']:.1f} {uv}"),
+            ("Диапазон тока Ilim" if is_ru else "Trip Current Range (Ilim)",
+             f"{ic_cfg['ilim_min_lim']:g} – {ic_cfg['ilim_max_lim']:g} {ua}{ch_suffix}",
+             f"Точность ±{ic_cfg['ilim_tol'] * 100:.0f}%, ТК {ic_cfg['ilim_tc'] * 100:.3f}%/°C" if is_ru else f"Accuracy ±{ic_cfg['ilim_tol'] * 100:.0f}%, tempco {ic_cfg['ilim_tc'] * 100:.3f}%/°C"),
+            ("Сопротивление Rds(on) @ 25°C" if is_ru else "On-Resistance Rds(on) @ 25°C",
+             f"{ic_cfg['rds_on'] * 1000.0:.2f} {umohm}{ch_suffix}",
+             f"ТК Rds(on): +{ic_cfg['rds_tc'] * 100:.2f}%/°C" if is_ru else f"Rds(on) tempco: +{ic_cfg['rds_tc'] * 100:.2f}%/°C"),
+            ("Ток потребления Iq" if is_ru else "Quiescent Current (Iq)",
+             f"{ic_cfg['i_q'] * 1e6:.0f} {uua}",
+             "Типовой рабочий ток" if is_ru else "Typical enabled operating current"),
+            ("Тепловое сопр. RthetaJA (баз.)" if is_ru else "Thermal Resistance RthetaJA",
+             f"{ic_cfg['r_theta_base']:.1f} °C/W",
+             f"Опорн. P={ic_cfg['pd_ref']:.1f} Вт, GND={ic_cfg['base_area_ref']:.0f} мм²" if is_ru else f"Ref P={ic_cfg['pd_ref']:.1f} W, base GND={ic_cfg['base_area_ref']:.0f} mm²"),
+            ("Режимы срабатывания" if is_ru else "Supported Fault Modes",
+             ", ".join(ic_cfg["fault_modes"]),
+             f"По умолчанию: {ic_cfg['def_fault_mode']}" if is_ru else f"Default: {ic_cfg['def_fault_mode']}"),
+            ("Программирование тока" if is_ru else "Current-Limit Programming", res_val, res_det),
+            ("Мониторинг тока (IMON)" if is_ru else "Current Monitor (IMON)", imon_val, imon_det),
+            ("Блокировка UVLO" if is_ru else "Undervoltage Lockout (UVLO)", uvlo_val, uvlo_det),
+            ("Софт-старт / Slew-Rate" if is_ru else "Soft-Start / Slew-Rate", ss_val, ss_det),
+            ("Таймеры и флаги" if is_ru else "Protection & Retry Timers", "; ".join(timer_parts),
+             f"Вкл.: {en_pol} | Флаг: {flt_txt}" if is_ru else f"Enable: {en_pol} | Flag: {flt_txt}"),
+            ("Мин. емкости Cin / Cout" if is_ru else "Minimum Cin / Cout Floors",
+             f"{ic_cfg['cin_min_floor']:.1f} {uuf} / {ic_cfg['cout_min_floor']:.1f} {uuf}",
+             ("Рек. Cin > Cout, проверка Cout(max)" if is_ru else "Cin > Cout rec., verify Cout(max)") if ic_cfg.get("has_cout_max_check", False) else ("Керамика X7R / X5R" if is_ru else "Ceramic X7R / X5R near VIN/VOUT")),
+            ("Примечание из даташита" if is_ru else "Key Datasheet Wiring Notes",
+             ic_cfg.get("wiring_note_ru" if is_ru else "wiring_note_en", "—"),
+             "Проверено по даташиту" if is_ru else "Verified from official datasheet"),
+        ]
+
+    def draw_specs_table_on_axes(self, ax, ic_name, ic_label_full, ic_cfg, t):
+        """Render the formatted IC technical specifications table onto Matplotlib axes for PDF report export."""
+        ax.clear()
+        ax.axis("off")
+        ax.set_facecolor("#FFFFFF")
+
+        rows = self.build_ic_spec_rows(ic_name, ic_cfg, t)
+        wrapped_rows = [
+            [
+                textwrap.fill(p, width=26),
+                textwrap.fill(v, width=28),
+                textwrap.fill(d, width=42),
+            ]
+            for p, v, d in rows
+        ]
+        col_labels = [t["specs_col_param"], t["specs_col_value"], t["specs_col_details"]]
+        table = ax.table(
+            cellText=wrapped_rows,
+            colLabels=col_labels,
+            colWidths=[0.27, 0.29, 0.44],
+            cellLoc="left",
+            colLoc="left",
+            loc="center",
+            bbox=[0.0, 0.0, 1.0, 1.0],
+        )
+        table.auto_set_font_size(False)
+        table.set_fontsize(7.6)
+
+        for (row_idx, col_idx), cell in table.get_celld().items():
+            cell.set_edgecolor("#CBD5E1")
+            cell.set_linewidth(0.7)
+            cell.PAD = 0.04
+            if row_idx == 0:
+                cell.set_facecolor("#0B1120")
+                cell.set_text_props(color="#FFFFFF", fontweight="bold", family="DejaVu Sans")
+            else:
+                cell.set_facecolor("#F8FAFC" if row_idx % 2 == 0 else "#FFFFFF")
+                if col_idx == 0:
+                    cell.set_text_props(color="#0F172A", fontweight="bold", family="DejaVu Sans")
+                elif col_idx == 1:
+                    cell.set_text_props(color="#0044CC", fontweight="bold", family="DejaVu Sans Mono")
+                else:
+                    cell.set_text_props(color="#334155", family="DejaVu Sans")
+
+    def show_specs_window(self):
+        """Open a modal Tkinter window displaying the selected eFuse IC technical specifications table."""
+        t = self.translations[self.lang]
+        ic_name = self.get_selected_ic_name()
+        ic_cfg = self.ic_profiles[ic_name]
+        ic_label_full = self.ic_var.get()
+
+        win = tk.Toplevel(self.root)
+        win.title(t["specs_win_title"].format(ic=ic_label_full))
+        win.geometry("1040x610")
+        win.configure(bg=self.bg_color)
+        win.transient(self.root)
+
+        header = tk.Frame(win, bg="#0B1120", pady=10, padx=14)
+        header.pack(fill=tk.X)
+        tk.Label(
+            header,
+            text=t["specs_win_title"].format(ic=ic_label_full),
+            bg="#0B1120",
+            fg="#FFFFFF",
+            font=("Segoe UI", 11, "bold"),
+            anchor="w",
+        ).pack(fill=tk.X)
+        tk.Label(
+            header,
+            text=f"{ic_cfg.get('manufacturer', '')} | {ic_cfg['package']} | {ic_cfg['vin_min_lim']:.1f}–{ic_cfg['vin_max_lim']:.1f} {t['sch_unit_v']}",
+            bg="#0B1120",
+            fg="#93C5FD",
+            font=("Consolas", 9),
+            anchor="w",
+        ).pack(fill=tk.X)
+
+        table_frame = tk.Frame(win, bg=self.bg_color)
+        table_frame.pack(fill=tk.BOTH, expand=True, padx=12, pady=10)
+
+        cols = ("param", "value", "details")
+        tree = ttk.Treeview(table_frame, columns=cols, show="headings", style="Specs.Treeview")
+        tree.heading("param", text=t["specs_col_param"], anchor="w")
+        tree.heading("value", text=t["specs_col_value"], anchor="w")
+        tree.heading("details", text=t["specs_col_details"], anchor="w")
+        tree.column("param", width=250, minwidth=180, anchor="w")
+        tree.column("value", width=300, minwidth=200, anchor="w")
+        tree.column("details", width=430, minwidth=240, anchor="w")
+
+        vsb = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
+        hsb = ttk.Scrollbar(table_frame, orient="horizontal", command=tree.xview)
+        tree.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
+
+        tree.grid(row=0, column=0, sticky="nsew")
+        vsb.grid(row=0, column=1, sticky="ns")
+        hsb.grid(row=1, column=0, sticky="ew")
+        table_frame.grid_rowconfigure(0, weight=1)
+        table_frame.grid_columnconfigure(0, weight=1)
+
+        tree.tag_configure("odd", background="#111827")
+        tree.tag_configure("even", background="#1E293B")
+        for idx, (param, val, det) in enumerate(self.build_ic_spec_rows(ic_name, ic_cfg, t)):
+            tree.insert("", tk.END, values=(param, val, det), tags=("even" if idx % 2 == 1 else "odd",))
+
+        btn_bar = tk.Frame(win, bg=self.bg_color)
+        btn_bar.pack(fill=tk.X, padx=12, pady=(0, 10))
+        tk.Button(
+            btn_bar,
+            text=t["specs_btn_close"],
+            bg=self.blue_color,
+            fg=self.fg_color,
+            activebackground=self.blue_active,
+            activeforeground=self.fg_color,
+            font=("Segoe UI", 9, "bold"),
+            bd=0,
+            padx=18,
+            pady=7,
+            cursor="hand2",
+            command=win.destroy,
+        ).pack(side=tk.RIGHT)
+
     def export_pdf_report(self):
-        """Generate and save a 3-page PDF engineering report containing results, plots, and the schematic."""
+        """Generate and save a 4-page PDF engineering report containing results, IC technical specs, plots, and the schematic."""
         t = self.translations[self.lang]
         if self.is_cleared or not self.last_output_lines or self.last_plot_data is None:
             self.calculate()
@@ -1860,23 +2147,36 @@ class EFuseCalculatorApp:
                                family="DejaVu Sans Mono", va="top")
                 pdf.savefig(fig_page1)
 
-                # Page 2: 3 Characteristic Plots
+                # Page 2: IC Technical Specifications Table
                 fig_page2 = Figure(figsize=(8.27, 11.69), dpi=150, facecolor="#FFFFFF")
-                fig_page2.suptitle(t["pdf_plots_title"].format(ic=ic_name), fontsize=12, fontweight="bold",
-                                   color="#000000", y=0.97, family="DejaVu Sans")
-                ax1 = fig_page2.add_subplot(311, facecolor="#FFFFFF")
-                ax2 = fig_page2.add_subplot(312, facecolor="#FFFFFF")
-                ax3 = fig_page2.add_subplot(313, facecolor="#FFFFFF")
-                self.render_plots(ax1, ax2, ax3, ic_name, ic_cfg, t)
-                fig_page2.tight_layout(rect=[0.03, 0.03, 0.97, 0.94], pad=2.0)
+                fig_page2.text(0.05, 0.955, t["pdf_specs_title"].format(ic=ic_label_full), fontsize=12.5, fontweight="bold",
+                               color="#000000", family="DejaVu Sans")
+                fig_page2.text(
+                    0.05, 0.932,
+                    f"{ic_cfg.get('manufacturer', '')} | {ic_cfg['package']} | {t['mode_label']} {self.fault_mode_var.get()}",
+                    fontsize=8.5, color="#334155", family="DejaVu Sans"
+                )
+                ax_tbl = fig_page2.add_axes([0.05, 0.05, 0.90, 0.86])
+                self.draw_specs_table_on_axes(ax_tbl, ic_name, ic_label_full, ic_cfg, t)
                 pdf.savefig(fig_page2)
 
-                # Page 3: Typical eFuse Schematic
+                # Page 3: 3 Characteristic Plots
+                fig_page3 = Figure(figsize=(8.27, 11.69), dpi=150, facecolor="#FFFFFF")
+                fig_page3.suptitle(t["pdf_plots_title"].format(ic=ic_name), fontsize=12, fontweight="bold",
+                                   color="#000000", y=0.97, family="DejaVu Sans")
+                ax1 = fig_page3.add_subplot(311, facecolor="#FFFFFF")
+                ax2 = fig_page3.add_subplot(312, facecolor="#FFFFFF")
+                ax3 = fig_page3.add_subplot(313, facecolor="#FFFFFF")
+                self.render_plots(ax1, ax2, ax3, ic_name, ic_cfg, t)
+                fig_page3.tight_layout(rect=[0.03, 0.03, 0.97, 0.94], pad=2.0)
+                pdf.savefig(fig_page3)
+
+                # Page 4: Typical eFuse Schematic
                 if self.last_schematic_data is not None:
-                    fig_page3 = Figure(figsize=(11.69, 8.27), dpi=150, facecolor="#FFFFFF")
-                    ax_sch = fig_page3.add_axes([0.02, 0.03, 0.96, 0.94])
+                    fig_page4 = Figure(figsize=(11.69, 8.27), dpi=150, facecolor="#FFFFFF")
+                    ax_sch = fig_page4.add_axes([0.02, 0.03, 0.96, 0.94])
                     self.draw_schematic_on_axes(ax_sch, self.last_schematic_data, t)
-                    pdf.savefig(fig_page3)
+                    pdf.savefig(fig_page4)
 
             messagebox.showinfo(t["pdf_saved_title"], t["pdf_saved_msg"].format(file_path))
         except Exception as exc:

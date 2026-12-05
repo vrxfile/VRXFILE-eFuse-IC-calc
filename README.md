@@ -19,8 +19,9 @@ External component calculator, characteristic plotter, and typical schematic gen
   2. Trip current vs. junction temperature (`-40 °C` to `+125 °C`)
   3. IC power dissipation vs. load (`0%` to `100%` of `Ilim_nom`) at `25 °C` and `85 °C`
 - **Exports & UI**:
+  - Dedicated **IC Technical Specifications table** dialog (`IC SPECS TABLE` / `ХАРАКТЕРИСТИКИ ИС`) displaying verified datasheet parameters for the selected device
   - Interactive schematic viewer with **PNG / SVG** export
-  - Multi-page **PDF engineering report** (inputs, results, 3 plots, schematic)
+  - 4-page **PDF engineering report** (inputs & calculation results, IC technical specifications table, 3 characteristic plots, typical application schematic)
   - Bilingual **English / Russian** interface (`EN` / `RU`)
 
 ## Supported eFuse ICs

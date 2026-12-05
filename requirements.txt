@@ -7,6 +7,7 @@ matplotlib>=3.7.0
 Pillow>=9.5.0
 
 # Standard library modules used (bundled with Python 3.9+, no pip install required):
-# - tkinter (ttk, messagebox, filedialog)  [On Debian/Ubuntu Linux: sudo apt-get install python3-tk]
+# - tkinter (ttk, ttk.Treeview, messagebox, filedialog)  [On Debian/Ubuntu Linux: sudo apt-get install python3-tk]
 # - math
+# - textwrap
 # - datetime
