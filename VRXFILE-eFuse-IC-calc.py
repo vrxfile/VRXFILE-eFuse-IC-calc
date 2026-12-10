@@ -27,6 +27,8 @@ class EFuseCalculatorApp:
         self.author_emails = "vrxfile@mail.ru, vrxfile1987@gmail.com"
         self.app_version = "1.0.0"
         self.lang = "en"
+        self.theme = "dark"
+        self.themes = self.build_themes()
         self.is_cleared = False
         self.last_output_lines = []
         self.last_plot_data = None
@@ -38,19 +40,88 @@ class EFuseCalculatorApp:
         self.root.geometry("1280x940+10+10")
         # Standard Windows window, disable maximize and resizing
         self.root.resizable(False, False)
-        self.root.configure(bg="#000000")
 
-        # Color scheme: black, blue, white
-        self.bg_color = "#000000"
-        self.fg_color = "#FFFFFF"
-        self.blue_color = "#0055FF"
-        self.blue_active = "#0033AA"
-        self.entry_bg = "#111122"
+        # Load active UI theme palette
+        self._load_theme_colors(self.theme)
+        self.root.configure(bg=self.bg_color)
 
         self.setup_styles()
         self.create_variables()
         self.create_widgets()
         self.on_ic_change()
+
+    def build_themes(self):
+        """Return dark and light color palettes for Tkinter widgets, Treeview tables, and live plots."""
+        return {
+            "dark": {
+                "bg_color": "#000000",
+                "fg_color": "#FFFFFF",
+                "blue_color": "#0055FF",
+                "blue_active": "#0033AA",
+                "entry_bg": "#111122",
+                "entry_disabled_bg": "#1E293B",
+                "entry_disabled_fg": "#94A3B8",
+                "plot_bg": "#0F172A",
+                "plot_fg": "#F8FAFC",
+                "plot_grid": "#334155",
+                "plot_legend_bg": "#1E293B",
+                "tree_bg": "#0F172A",
+                "tree_odd": "#111827",
+                "tree_even": "#1E293B",
+                "tree_fg": "#F8FAFC",
+                "header_bg": "#0B1120",
+                "header_sub": "#93C5FD",
+                "btn_close_bg": "#222233",
+                "btn_close_active": "#333355",
+                "btn_close_fg": "#FFFFFF",
+            },
+            "light": {
+                "bg_color": "#F1F5F9",
+                "fg_color": "#0F172A",
+                "blue_color": "#0055FF",
+                "blue_active": "#0033AA",
+                "entry_bg": "#FFFFFF",
+                "entry_disabled_bg": "#E2E8F0",
+                "entry_disabled_fg": "#64748B",
+                "plot_bg": "#FFFFFF",
+                "plot_fg": "#0F172A",
+                "plot_grid": "#AAAAAA",
+                "plot_legend_bg": "#FFFFFF",
+                "tree_bg": "#FFFFFF",
+                "tree_odd": "#FFFFFF",
+                "tree_even": "#F8FAFC",
+                "tree_fg": "#0F172A",
+                "header_bg": "#1E293B",
+                "header_sub": "#93C5FD",
+                "btn_close_bg": "#CBD5E1",
+                "btn_close_active": "#94A3B8",
+                "btn_close_fg": "#0F172A",
+            },
+        }
+
+    def _load_theme_colors(self, theme_name):
+        """Populate instance color attributes from the specified theme palette."""
+        palette = self.themes[theme_name]
+        self.bg_color = palette["bg_color"]
+        self.fg_color = palette["fg_color"]
+        self.blue_color = palette["blue_color"]
+        self.blue_active = palette["blue_active"]
+        self.entry_bg = palette["entry_bg"]
+        self.entry_disabled_bg = palette["entry_disabled_bg"]
+        self.entry_disabled_fg = palette["entry_disabled_fg"]
+        self.plot_bg = palette["plot_bg"]
+        self.plot_fg = palette["plot_fg"]
+        self.plot_grid = palette["plot_grid"]
+        self.plot_legend_bg = palette["plot_legend_bg"]
+        self.tree_bg = palette["tree_bg"]
+        self.tree_odd = palette["tree_odd"]
+        self.tree_even = palette["tree_even"]
+        self.tree_fg = palette["tree_fg"]
+        self.header_bg = palette["header_bg"]
+        self.header_sub = palette["header_sub"]
+        self.btn_close_bg = palette["btn_close_bg"]
+        self.btn_close_active = palette["btn_close_active"]
+        self.btn_close_fg = palette["btn_close_fg"]
 
     def build_ic_profiles(self):
         """Return datasheet-verified electrical parameters and pin metadata for all 10 supported eFuse ICs."""
@@ -730,6 +801,8 @@ class EFuseCalculatorApp:
                 "btn_clear": "CLEAR",
                 "btn_exit": "EXIT",
                 "btn_lang": "LANG: RU",
+                "btn_theme_to_light": "LIGHT",
+                "btn_theme_to_dark": "DARK",
                 "btn_author": "AUTHOR",
                 "btn_pdf": "PDF REPORT",
                 "btn_schematic": "SCHEMATIC (PNG)",
@@ -863,6 +936,8 @@ class EFuseCalculatorApp:
                 "btn_clear": "ОЧИСТИТЬ",
                 "btn_exit": "ВЫХОД",
                 "btn_lang": "ЯЗЫК: EN",
+                "btn_theme_to_light": "СВЕТЛАЯ",
+                "btn_theme_to_dark": "ТЕМНАЯ",
                 "btn_author": "АВТОР",
                 "btn_pdf": "ОТЧЕТ PDF",
                 "btn_schematic": "СХЕМА (PNG)",
@@ -968,23 +1043,24 @@ class EFuseCalculatorApp:
         }
 
     def setup_styles(self):
-        """Configure ttk widget theme and dark-mode color styling for comboboxes."""
+        """Configure ttk widget theme and active dark/light color styling for comboboxes and tables."""
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("TCombobox",
                         fieldbackground=self.entry_bg,
                         background=self.blue_color,
                         foreground=self.fg_color,
-                        arrowcolor=self.fg_color,
+                        arrowcolor="#FFFFFF",
                         bordercolor=self.blue_color)
         style.map("TCombobox",
-                  fieldbackground=[("readonly", self.entry_bg)],
+                  fieldbackground=[("readonly", self.entry_bg), ("disabled", self.entry_disabled_bg)],
+                  foreground=[("readonly", self.fg_color), ("disabled", self.entry_disabled_fg)],
                   selectbackground=[("readonly", self.blue_color)],
-                  selectforeground=[("readonly", self.fg_color)])
+                  selectforeground=[("readonly", "#FFFFFF")])
         style.configure("Specs.Treeview",
-                        background="#0F172A",
-                        fieldbackground="#0F172A",
-                        foreground="#F8FAFC",
+                        background=self.tree_bg,
+                        fieldbackground=self.tree_bg,
+                        foreground=self.tree_fg,
                         rowheight=28,
                         font=("Consolas", 9))
         style.configure("Specs.Treeview.Heading",
@@ -1028,6 +1104,7 @@ class EFuseCalculatorApp:
         label_list.append(lbl)
 
         entry = tk.Entry(parent, bg=self.entry_bg, fg=self.fg_color,
+                         disabledbackground=self.entry_disabled_bg, disabledforeground=self.entry_disabled_fg,
                          insertbackground=self.fg_color, font=("Consolas", 9, "bold"),
                          width=8, justify="right", bd=1, relief="solid",
                          highlightbackground=self.blue_color, highlightcolor=self.blue_color, highlightthickness=1)
@@ -1075,6 +1152,7 @@ class EFuseCalculatorApp:
         left_panel = tk.Frame(self.root, bg=self.bg_color, width=435)
         left_panel.pack(side=tk.LEFT, fill=tk.Y, padx=10, pady=8)
         left_panel.pack_propagate(False)
+        self.left_panel = left_panel
 
         # IC & Mode selection frame
         ic_frame = tk.LabelFrame(left_panel, text=t["ic_frame"], bg=self.bg_color,
@@ -1161,6 +1239,7 @@ class EFuseCalculatorApp:
         # Primary control buttons
         btn_frame = tk.Frame(left_panel, bg=self.bg_color)
         btn_frame.pack(fill=tk.X, pady=(0, 4))
+        self.btn_frame = btn_frame
 
         self.btn_calc = tk.Button(btn_frame, text=t["btn_calc"], bg="#38BDF8", fg="#000000",
                                   activebackground="#0EA5E9", activeforeground="#000000",
@@ -1168,43 +1247,51 @@ class EFuseCalculatorApp:
                                   command=self.calculate)
         self.btn_calc.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 4))
 
-        self.btn_clear = tk.Button(btn_frame, text=t["btn_clear"], bg="#DC2626", fg=self.fg_color,
-                                   activebackground="#B91C1C", activeforeground=self.fg_color,
+        self.btn_clear = tk.Button(btn_frame, text=t["btn_clear"], bg="#DC2626", fg="#FFFFFF",
+                                   activebackground="#B91C1C", activeforeground="#FFFFFF",
                                    font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
                                    command=self.clear_results)
         self.btn_clear.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=4)
 
-        self.btn_exit = tk.Button(btn_frame, text=t["btn_exit"], bg="#DC2626", fg=self.fg_color,
-                                  activebackground="#B91C1C", activeforeground=self.fg_color,
+        self.btn_exit = tk.Button(btn_frame, text=t["btn_exit"], bg="#DC2626", fg="#FFFFFF",
+                                  activebackground="#B91C1C", activeforeground="#FFFFFF",
                                   font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
                                   command=self.root.destroy)
         self.btn_exit.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(4, 0))
 
-        # Secondary control buttons
+        # Secondary control buttons (Language, Theme, Author, PDF)
         btn_frame_extra = tk.Frame(left_panel, bg=self.bg_color)
         btn_frame_extra.pack(fill=tk.X, pady=(0, 4))
+        self.btn_frame_extra = btn_frame_extra
 
-        self.btn_lang = tk.Button(btn_frame_extra, text=t["btn_lang"], bg=self.blue_color, fg=self.fg_color,
-                                  activebackground=self.blue_active, activeforeground=self.fg_color,
-                                  font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
+        self.btn_lang = tk.Button(btn_frame_extra, text=t["btn_lang"], bg=self.blue_color, fg="#FFFFFF",
+                                  activebackground=self.blue_active, activeforeground="#FFFFFF",
+                                  font=("Segoe UI", 8, "bold"), bd=0, pady=5, cursor="hand2",
                                   command=self.toggle_language)
-        self.btn_lang.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 4))
+        self.btn_lang.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 3))
 
-        self.btn_author = tk.Button(btn_frame_extra, text=t["btn_author"], bg=self.blue_color, fg=self.fg_color,
-                                    activebackground=self.blue_active, activeforeground=self.fg_color,
-                                    font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
+        self.btn_theme = tk.Button(btn_frame_extra, text=self.get_theme_button_text(), bg=self.blue_color, fg="#FFFFFF",
+                                   activebackground=self.blue_active, activeforeground="#FFFFFF",
+                                   font=("Segoe UI", 8, "bold"), bd=0, pady=5, cursor="hand2",
+                                   command=self.toggle_theme)
+        self.btn_theme.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=3)
+
+        self.btn_author = tk.Button(btn_frame_extra, text=t["btn_author"], bg=self.blue_color, fg="#FFFFFF",
+                                    activebackground=self.blue_active, activeforeground="#FFFFFF",
+                                    font=("Segoe UI", 8, "bold"), bd=0, pady=5, cursor="hand2",
                                     command=self.show_author_info)
-        self.btn_author.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=4)
+        self.btn_author.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=3)
 
         self.btn_pdf = tk.Button(btn_frame_extra, text=t["btn_pdf"], bg="#00FF00", fg="#000000",
                                  activebackground="#32CD32", activeforeground="#000000",
-                                 font=("Segoe UI", 9, "bold"), bd=0, pady=5, cursor="hand2",
+                                 font=("Segoe UI", 8, "bold"), bd=0, pady=5, cursor="hand2",
                                  command=self.export_pdf_report)
-        self.btn_pdf.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(4, 0))
+        self.btn_pdf.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(3, 0))
 
         # Schematic & IC Specifications buttons
         btn_frame_schematic = tk.Frame(left_panel, bg=self.bg_color)
         btn_frame_schematic.pack(fill=tk.X, pady=(0, 5))
+        self.btn_frame_schematic = btn_frame_schematic
 
         self.btn_schematic = tk.Button(btn_frame_schematic, text=t["btn_schematic"], bg="#FACC15", fg="#000000",
                                        activebackground="#EAB308", activeforeground="#000000",
@@ -1228,14 +1315,15 @@ class EFuseCalculatorApp:
                                 font=("Consolas", 8), bd=0, highlightthickness=0, wrap=tk.WORD)
         self.res_text.pack(fill=tk.BOTH, expand=True, padx=6, pady=4)
 
-        # Right panel: 3 plots with white background
+        # Right panel: 3 live plots matching active theme
         right_panel = tk.Frame(self.root, bg=self.bg_color)
         right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(0, 10), pady=8)
+        self.right_panel = right_panel
 
-        self.fig = Figure(figsize=(8.0, 8.6), dpi=100, facecolor="#FFFFFF")
-        self.ax_ilim_r = self.fig.add_subplot(311, facecolor="#FFFFFF")
-        self.ax_ilim_t = self.fig.add_subplot(312, facecolor="#FFFFFF")
-        self.ax_pd = self.fig.add_subplot(313, facecolor="#FFFFFF")
+        self.fig = Figure(figsize=(8.0, 8.6), dpi=100, facecolor=self.plot_bg)
+        self.ax_ilim_r = self.fig.add_subplot(311, facecolor=self.plot_bg)
+        self.ax_ilim_t = self.fig.add_subplot(312, facecolor=self.plot_bg)
+        self.ax_pd = self.fig.add_subplot(313, facecolor=self.plot_bg)
 
         self.canvas = FigureCanvasTkAgg(self.fig, master=right_panel)
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
@@ -1375,6 +1463,7 @@ class EFuseCalculatorApp:
         self.btn_clear.config(text=t["btn_clear"])
         self.btn_exit.config(text=t["btn_exit"])
         self.btn_lang.config(text=t["btn_lang"])
+        self.btn_theme.config(text=self.get_theme_button_text())
         self.btn_author.config(text=t["btn_author"])
         self.btn_pdf.config(text=t["btn_pdf"])
         self.btn_schematic.config(text=t["btn_schematic"])
@@ -1384,6 +1473,70 @@ class EFuseCalculatorApp:
             self.clear_results()
         else:
             self.calculate()
+
+    def get_theme_button_text(self):
+        """Return the localized theme toggle button label indicating the target theme mode."""
+        t = self.translations[self.lang]
+        return t["btn_theme_to_light"] if self.theme == "dark" else t["btn_theme_to_dark"]
+
+    def apply_theme(self):
+        """Apply the active dark or light theme palette across all Tkinter widgets, styles, and live plots."""
+        self._load_theme_colors(self.theme)
+        self.setup_styles()
+
+        self.root.configure(bg=self.bg_color)
+        for frame in (
+            self.left_panel,
+            self.right_panel,
+            self.btn_frame,
+            self.btn_frame_extra,
+            self.btn_frame_schematic,
+        ):
+            frame.configure(bg=self.bg_color)
+
+        for lframe in (self.ic_frame, self.input_frame, self.timers_frame, self.pcb_frame, self.res_frame):
+            lframe.configure(bg=self.bg_color, fg=self.fg_color)
+
+        for lbl in (
+            [self.lbl_ic, self.lbl_mode, self.lbl_nretry, self.lbl_layers, self.lbl_copper]
+            + self.slider_labels
+            + self.timer_labels
+        ):
+            lbl.configure(bg=self.bg_color, fg=self.fg_color)
+
+        for entry, scale in self.entries + self.timer_entries:
+            entry.configure(
+                bg=self.entry_bg,
+                fg=self.fg_color,
+                disabledbackground=self.entry_disabled_bg,
+                disabledforeground=self.entry_disabled_fg,
+                insertbackground=self.fg_color,
+            )
+            scale.configure(
+                bg=self.bg_color,
+                fg=self.fg_color,
+                troughcolor=self.entry_bg,
+                activebackground=self.blue_color,
+            )
+
+        self.res_text.configure(bg=self.entry_bg, fg=self.fg_color)
+        self.btn_theme.configure(text=self.get_theme_button_text())
+
+        self.fig.set_facecolor(self.plot_bg)
+        if self.is_cleared or self.last_plot_data is None:
+            self.clear_results()
+        else:
+            ic_name = self.get_selected_ic_name()
+            ic_cfg = self.ic_profiles[ic_name]
+            t = self.translations[self.lang]
+            self.render_plots(self.ax_ilim_r, self.ax_ilim_t, self.ax_pd, ic_name, ic_cfg, t)
+            self.fig.tight_layout(pad=2.0)
+            self.canvas.draw()
+
+    def toggle_theme(self):
+        """Toggle the desktop application UI between dark and light themes."""
+        self.theme = "light" if self.theme == "dark" else "dark"
+        self.apply_theme()
 
     def show_author_info(self):
         """Display an informational dialog showing supported eFuse ICs, author details, and version."""
@@ -1477,10 +1630,14 @@ class EFuseCalculatorApp:
         self.res_text.insert(tk.END, t["cleared_msg"])
         self.res_text.config(state=tk.DISABLED)
 
+        self.fig.set_facecolor(self.plot_bg)
         for ax in (self.ax_ilim_r, self.ax_ilim_t, self.ax_pd):
             ax.clear()
-            ax.set_facecolor("#FFFFFF")
-            ax.grid(True, linestyle="--", alpha=0.5, color="#CCCCCC")
+            ax.set_facecolor(self.plot_bg)
+            ax.tick_params(colors=self.plot_fg)
+            for spine in ax.spines.values():
+                spine.set_color(self.plot_grid)
+            ax.grid(True, linestyle="--", alpha=0.5, color=self.plot_grid)
         self.fig.tight_layout(pad=2.0)
         self.canvas.draw()
 
@@ -1798,52 +1955,70 @@ class EFuseCalculatorApp:
         self.fig.tight_layout(pad=2.0)
         self.canvas.draw()
 
-    def render_plots(self, ax1, ax2, ax3, ic_name, ic_cfg, t):
+    def render_plots(self, ax1, ax2, ax3, ic_name, ic_cfg, t, force_light=False):
         """Plot Ilim vs. resistor, Ilim vs. junction temperature, and power dissipation vs. load on given axes."""
         (p1_x, p1_min, p1_nom, p1_max, op_x, op_y,
          temp_c, p2_min, p2_nom, p2_max,
          load_pct, pd_25_arr, pd_85_arr) = self.last_plot_data
 
+        use_dark = (self.theme == "dark") and not force_light
+        bg = self.plot_bg if use_dark else "#FFFFFF"
+        fg = self.plot_fg if use_dark else "#000000"
+        grid_c = self.plot_grid if use_dark else "#AAAAAA"
+        leg_bg = self.plot_legend_bg if use_dark else "#FFFFFF"
+        line_blue = "#60A5FA" if use_dark else self.blue_color
+        band_blue = "#3B82F6" if use_dark else "#93C5FD"
+        line_green = "#34D399" if use_dark else "#16A34A"
+        band_green = "#10B981" if use_dark else "#86EFAC"
+        line_p25 = "#60A5FA" if use_dark else "#2563EB"
+        line_p85 = "#F87171" if use_dark else "#DC2626"
+
+        def style_axes(ax, loc):
+            """Apply consistent dark/light spine, tick, grid, and legend styling to a Matplotlib axis."""
+            ax.set_facecolor(bg)
+            ax.tick_params(colors=fg, labelsize=8)
+            for spine in ax.spines.values():
+                spine.set_color(grid_c)
+            ax.grid(True, linestyle="--", alpha=0.55, color=grid_c)
+            leg = ax.legend(fontsize=7.5, loc=loc, facecolor=leg_bg, edgecolor=grid_c)
+            if leg is not None:
+                for text in leg.get_texts():
+                    text.set_color(fg)
+
         # Plot 1: Trip current vs R (ILIM/IMON/ISET/RSET)
         ax1.clear()
-        ax1.set_facecolor("#FFFFFF")
-        ax1.fill_between(p1_x, p1_min, p1_max, color="#93C5FD", alpha=0.45, label=t["leg_band"])
-        ax1.plot(p1_x, p1_nom, color=self.blue_color, linewidth=2.2, label=t["leg_nom"])
+        ax1.fill_between(p1_x, p1_min, p1_max, color=band_blue, alpha=0.35 if use_dark else 0.45, label=t["leg_band"])
+        ax1.plot(p1_x, p1_nom, color=line_blue, linewidth=2.2, label=t["leg_nom"])
         ax1.scatter([op_x], [op_y], color="#DC2626", s=45, zorder=5, label=t["leg_op"])
         if ic_cfg["fixed_ilim"]:
-            ax1.set_title(t["plot1_fixed_title"].format(ic=ic_name), fontsize=9.5, fontweight="bold", color="#000000")
-            ax1.set_xlabel(t["plot1_fixed_xlabel"], fontsize=8.5, color="#000000")
+            ax1.set_title(t["plot1_fixed_title"].format(ic=ic_name), fontsize=9.5, fontweight="bold", color=fg)
+            ax1.set_xlabel(t["plot1_fixed_xlabel"], fontsize=8.5, color=fg)
         else:
-            ax1.set_title(t["plot1_title"].format(ic=ic_name, rname=ic_cfg["res_name"]), fontsize=9.5, fontweight="bold", color="#000000")
-            ax1.set_xlabel(t["plot1_xlabel"].format(rname=ic_cfg["res_name"]), fontsize=8.5, color="#000000")
-        ax1.set_ylabel(t["plot1_ylabel"], fontsize=8.5, color="#000000")
-        ax1.grid(True, linestyle="--", alpha=0.6, color="#AAAAAA")
-        ax1.legend(fontsize=7.5, loc="upper right")
+            ax1.set_title(t["plot1_title"].format(ic=ic_name, rname=ic_cfg["res_name"]), fontsize=9.5, fontweight="bold", color=fg)
+            ax1.set_xlabel(t["plot1_xlabel"].format(rname=ic_cfg["res_name"]), fontsize=8.5, color=fg)
+        ax1.set_ylabel(t["plot1_ylabel"], fontsize=8.5, color=fg)
+        style_axes(ax1, "upper right")
 
         # Plot 2: Trip current vs Temperature
         ax2.clear()
-        ax2.set_facecolor("#FFFFFF")
-        ax2.fill_between(temp_c, p2_min, p2_max, color="#86EFAC", alpha=0.45, label=t["leg_band"])
-        ax2.plot(temp_c, p2_nom, color="#16A34A", linewidth=2.2, label=t["leg_nom"])
-        ax2.axvline(25.0, color="#64748B", linestyle=":", linewidth=1.2)
-        ax2.set_title(t["plot2_title"].format(ic=ic_name), fontsize=9.5, fontweight="bold", color="#000000")
-        ax2.set_xlabel(t["plot2_xlabel"], fontsize=8.5, color="#000000")
-        ax2.set_ylabel(t["plot2_ylabel"], fontsize=8.5, color="#000000")
+        ax2.fill_between(temp_c, p2_min, p2_max, color=band_green, alpha=0.30 if use_dark else 0.45, label=t["leg_band"])
+        ax2.plot(temp_c, p2_nom, color=line_green, linewidth=2.2, label=t["leg_nom"])
+        ax2.axvline(25.0, color="#94A3B8" if use_dark else "#64748B", linestyle=":", linewidth=1.2)
+        ax2.set_title(t["plot2_title"].format(ic=ic_name), fontsize=9.5, fontweight="bold", color=fg)
+        ax2.set_xlabel(t["plot2_xlabel"], fontsize=8.5, color=fg)
+        ax2.set_ylabel(t["plot2_ylabel"], fontsize=8.5, color=fg)
         ax2.set_xlim(-40, 125)
-        ax2.grid(True, linestyle="--", alpha=0.6, color="#AAAAAA")
-        ax2.legend(fontsize=7.5, loc="upper right")
+        style_axes(ax2, "upper right")
 
         # Plot 3: IC Power dissipation vs Load (0% - 100%)
         ax3.clear()
-        ax3.set_facecolor("#FFFFFF")
-        ax3.plot(load_pct, pd_25_arr, color="#2563EB", linewidth=2.0, label=t["leg_25c"])
-        ax3.plot(load_pct, pd_85_arr, color="#DC2626", linewidth=2.2, linestyle="--", label=t["leg_85c"])
-        ax3.set_title(t["plot3_title"].format(ic=ic_name), fontsize=9.5, fontweight="bold", color="#000000")
-        ax3.set_xlabel(t["plot3_xlabel"], fontsize=8.5, color="#000000")
-        ax3.set_ylabel(t["plot3_ylabel"], fontsize=8.5, color="#000000")
+        ax3.plot(load_pct, pd_25_arr, color=line_p25, linewidth=2.0, label=t["leg_25c"])
+        ax3.plot(load_pct, pd_85_arr, color=line_p85, linewidth=2.2, linestyle="--", label=t["leg_85c"])
+        ax3.set_title(t["plot3_title"].format(ic=ic_name), fontsize=9.5, fontweight="bold", color=fg)
+        ax3.set_xlabel(t["plot3_xlabel"], fontsize=8.5, color=fg)
+        ax3.set_ylabel(t["plot3_ylabel"], fontsize=8.5, color=fg)
         ax3.set_xlim(0, 100)
-        ax3.grid(True, linestyle="--", alpha=0.6, color="#AAAAAA")
-        ax3.legend(fontsize=7.5, loc="upper left")
+        style_axes(ax3, "upper left")
 
     def build_ic_spec_rows(self, ic_name, ic_cfg, t):
         """Return structured (parameter, value, notes) tuples of datasheet technical specifications for an eFuse IC."""
@@ -2024,12 +2199,12 @@ class EFuseCalculatorApp:
         win.configure(bg=self.bg_color)
         win.transient(self.root)
 
-        header = tk.Frame(win, bg="#0B1120", pady=10, padx=14)
+        header = tk.Frame(win, bg=self.header_bg, pady=10, padx=14)
         header.pack(fill=tk.X)
         tk.Label(
             header,
             text=t["specs_win_title"].format(ic=ic_label_full),
-            bg="#0B1120",
+            bg=self.header_bg,
             fg="#FFFFFF",
             font=("Segoe UI", 11, "bold"),
             anchor="w",
@@ -2037,8 +2212,8 @@ class EFuseCalculatorApp:
         tk.Label(
             header,
             text=f"{ic_cfg.get('manufacturer', '')} | {ic_cfg['package']} | {ic_cfg['vin_min_lim']:.1f}–{ic_cfg['vin_max_lim']:.1f} {t['sch_unit_v']}",
-            bg="#0B1120",
-            fg="#93C5FD",
+            bg=self.header_bg,
+            fg=self.header_sub,
             font=("Consolas", 9),
             anchor="w",
         ).pack(fill=tk.X)
@@ -2065,8 +2240,8 @@ class EFuseCalculatorApp:
         table_frame.grid_rowconfigure(0, weight=1)
         table_frame.grid_columnconfigure(0, weight=1)
 
-        tree.tag_configure("odd", background="#111827")
-        tree.tag_configure("even", background="#1E293B")
+        tree.tag_configure("odd", background=self.tree_odd, foreground=self.tree_fg)
+        tree.tag_configure("even", background=self.tree_even, foreground=self.tree_fg)
         for idx, (param, val, det) in enumerate(self.build_ic_spec_rows(ic_name, ic_cfg, t)):
             tree.insert("", tk.END, values=(param, val, det), tags=("even" if idx % 2 == 1 else "odd",))
 
@@ -2076,9 +2251,9 @@ class EFuseCalculatorApp:
             btn_bar,
             text=t["specs_btn_close"],
             bg=self.blue_color,
-            fg=self.fg_color,
+            fg="#FFFFFF",
             activebackground=self.blue_active,
-            activeforeground=self.fg_color,
+            activeforeground="#FFFFFF",
             font=("Segoe UI", 9, "bold"),
             bd=0,
             padx=18,
@@ -2167,7 +2342,7 @@ class EFuseCalculatorApp:
                 ax1 = fig_page3.add_subplot(311, facecolor="#FFFFFF")
                 ax2 = fig_page3.add_subplot(312, facecolor="#FFFFFF")
                 ax3 = fig_page3.add_subplot(313, facecolor="#FFFFFF")
-                self.render_plots(ax1, ax2, ax3, ic_name, ic_cfg, t)
+                self.render_plots(ax1, ax2, ax3, ic_name, ic_cfg, t, force_light=True)
                 fig_page3.tight_layout(rect=[0.03, 0.03, 0.97, 0.94], pad=2.0)
                 pdf.savefig(fig_page3)
 
@@ -2576,14 +2751,14 @@ class EFuseCalculatorApp:
         btn_bar = tk.Frame(win, bg=self.bg_color)
         btn_bar.pack(fill=tk.X, padx=10, pady=(0, 10))
 
-        btn_save = tk.Button(btn_bar, text=t["schematic_btn_save"], bg=self.blue_color, fg=self.fg_color,
-                             activebackground=self.blue_active, activeforeground=self.fg_color,
+        btn_save = tk.Button(btn_bar, text=t["schematic_btn_save"], bg=self.blue_color, fg="#FFFFFF",
+                             activebackground=self.blue_active, activeforeground="#FFFFFF",
                              font=("Segoe UI", 9, "bold"), bd=0, padx=16, pady=7, cursor="hand2",
                              command=lambda: self.export_schematic_image(win))
         btn_save.pack(side=tk.LEFT, padx=(0, 8))
 
-        btn_close = tk.Button(btn_bar, text=t["schematic_btn_close"], bg="#222233", fg=self.fg_color,
-                              activebackground="#333355", activeforeground=self.fg_color,
+        btn_close = tk.Button(btn_bar, text=t["schematic_btn_close"], bg=self.btn_close_bg, fg=self.btn_close_fg,
+                              activebackground=self.btn_close_active, activeforeground=self.btn_close_fg,
                               font=("Segoe UI", 9, "bold"), bd=0, padx=16, pady=7, cursor="hand2",
                               command=win.destroy)
         btn_close.pack(side=tk.RIGHT)
