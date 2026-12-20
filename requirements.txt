@@ -1,4 +1,4 @@
-# VRXFILE-eFuse-IC-calc.py — Python Dependencies
+# VRXFILE-eFuse-IC-calc.py — Python Dependencies (12 eFuse ICs, 6 Themes, 11 Languages, PDF/PNG/SVG Export)
 # Install with: pip install -r requirements.txt
 #
 # Third-party libraries (PyPI):
@@ -11,3 +11,7 @@ Pillow>=9.5.0
 # - math
 # - textwrap
 # - datetime
+#
+# Optional system fonts for full CJK / Arabic / Hebrew / Persian rendering in Matplotlib plots & PDF reports:
+# - DejaVu Sans (bundled with Matplotlib), Noto Sans CJK SC / Microsoft YaHei, Noto Sans Arabic, Noto Sans Hebrew
+
