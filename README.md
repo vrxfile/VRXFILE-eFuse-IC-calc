@@ -88,9 +88,15 @@ npm install
 npm run dev
 ```
 
+## Documentation
+
+- Complete User Manual — English: [`manuals/USER_MANUAL_EN.md`](./manuals/USER_MANUAL_EN.md) · [`manuals/USER_MANUAL_EN.pdf`](./manuals/USER_MANUAL_EN.pdf)
+- Complete User Manual — Russian: [`manuals/USER_MANUAL_RU.md`](./manuals/USER_MANUAL_RU.md) · [`manuals/USER_MANUAL_RU.pdf`](./manuals/USER_MANUAL_RU.pdf)
+
 ## Author & Generation
 
 - **Rostislav Varzar**
 - Email: `vrxfile@mail.ru`, `vrxfile1987@gmail.com`
 - Code generated with **Google AI Studio (Neon 4)**
+
 
